@@ -509,7 +509,9 @@ export function GroupDetail() {
         <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
           {renaming ? (
             <form
-              className="flex min-w-0 flex-1 gap-2"
+              // At least 20rem wide: if the header buttons don't fit next to it, they go below
+              // (with flex-1 they stayed on the line and squeezed the field to nothing).
+              className="flex min-w-0 grow basis-80 gap-2"
               onSubmit={(e) => {
                 e.preventDefault();
                 renameGroup.mutate({ groupId: groupId!, name: newName });
