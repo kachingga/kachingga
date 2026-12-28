@@ -29,7 +29,7 @@
     "http_ece": "1.2.0",
     "pglite-prisma-adapter": "^0.7.2",
     "prisma": "7.10.1",
-    "typescript": "~6.0.3"
+    "typescript": "~7.0.2"
   },
   "dependencies": {
     "@hono/trpc-server": "^0.4.3",
