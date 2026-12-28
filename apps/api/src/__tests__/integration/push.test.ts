@@ -3,7 +3,7 @@
 import { afterAll, beforeEach, describe, expect, mock, test } from 'bun:test'
 import crypto from 'node:crypto'
 import ece from 'http_ece'
-import webpush from 'web-push'
+import * as webpush from 'web-push'
 import { configurePush, DEVICE_TTL_DAYS, MAX_DEVICES_PER_USER, MAX_PUSHES_IN_FLIGHT, sendGroupPush } from '../../lib/push'
 import { setupTestApi } from './setup'
 

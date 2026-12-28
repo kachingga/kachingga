@@ -2,7 +2,7 @@
 // person turned them on (root CLAUDE.md → "Notificaciones"). Off without VAPID keys (local, tests,
 // CI): `configurePush` is called at startup (index.ts), never in tests.
 import crypto from 'node:crypto'
-import webpush from 'web-push'
+import * as webpush from 'web-push'
 import { prisma } from '../db'
 import { DEVICE_TTL_DAYS, notificationPath, notificationText } from '../schemas'
 import { reportError } from './monitoring'

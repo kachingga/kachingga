@@ -121,7 +121,7 @@ e2e/                          # Playwright
 
 ## Notas técnicas — no romper
 
-- **TypeScript `~6.0.3`** y React **19.3.0 exacto**: con `node_modules` compartido, versiones distintas rompen todo (ver `docs/claude/repo/tooling.md`).
+- **TypeScript `~6.0.3`** y React en **versión exacta**: con `node_modules` compartido, versiones distintas rompen todo (ver `docs/claude/repo/tooling.md`).
 - `tsconfig.app.json` sin `baseUrl` (TS 6 lo rechaza); el alias `@/` está en `paths`, en `vite.config.ts` y en `tsconfig.json` (para el CLI de shadcn).
 - **El service worker (PWA) guarda solo los archivos de la app, nunca datos de la API.** Los íconos salen de `public/logo.svg`: no agregar PNGs a mano. Las notificaciones las muestra `public/push-sw.js` (lo importa el service worker): **cada push muestra una**, y solo abre rutas de la app.
 - **Al terminar la sesión, este navegador deja de recibir notificaciones** (`syncPushWithSession`, `useSignOut`): nunca le llegan a otra cuenta en el mismo dispositivo.
