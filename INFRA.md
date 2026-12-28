@@ -130,7 +130,7 @@ Sin los `E2E_*`, `e2e.yml` corre igual pero solo los specs que no necesitan la A
 ## Seguridad del repo
 
 - **Escaneo de secretos de GitHub + protección de push: activos.** Si un push trae una clave (Supabase, tokens, etc.), GitHub lo rechaza. No saltear el bloqueo: sacar el secreto del commit.
-- **Alertas de vulnerabilidades de dependencias (Dependabot alerts): activas.** Dependabot además abre PRs mensuales para las GitHub Actions.
+- **Vulnerabilidades en dependencias:** `audit.yml` corre `bun audit` todos los días y falla si hay alguna alta o crítica. Dependabot abre PRs semanales de paquetes y mensuales de GitHub Actions, y sus alertas están activas. Detalle: `docs/claude/repo/dependencias.md`.
 - **Solo se pueden usar las actions de GitHub y `oven-sh/setup-bun`** (Settings → Actions → General → *Allow select actions*). Sumar otra: agregarla ahí antes de usarla en un workflow.
 - **Actions fijadas por SHA** (las de GitHub y `oven-sh/setup-bun`), con la versión en un comentario: un tag movido no cambia lo que corre. Dependabot actualiza SHA y comentario. Cómo agregar una: `docs/claude/repo/git-prs-y-conflictos.md`.
 - **El secret de prod solo lo lee el backup desde `main`:** environment `backup` (ver "GitHub (secrets)").
