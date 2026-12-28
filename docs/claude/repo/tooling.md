@@ -4,6 +4,7 @@
 
 - **Husky** se activa con `prepare` en `bun install`. `pre-commit` corre `bun run check`; `commit-msg` valida Conventional Commits y deja pasar `Merge`, `Revert`, `fixup!`, `squash!` y `amend!`; `post-checkout`, `post-merge` y `post-rewrite` regeneran el cliente de Prisma (sin frenar nunca a git).
 - `bunfig.toml` usa `linker = "hoisted"` (todo en el `node_modules` raíz). Viene así desde el setup inicial; no cambiarlo sin probar que la API, la web y Prisma sigan resolviendo sus dependencias.
+- **`overrides` del `package.json` raíz** (`effect`, `mysql2`): Prisma los fija en versiones con vulnerabilidades conocidas. Al actualizar Prisma, sacarlos y correr `bun audit`: si no vuelven a aparecer, ya no hacen falta.
 - `bun --filter '*' <script>` corre solo en los workspaces que tienen ese script.
 - **Prettier** (versión fija en la raíz) con config por app que respeta su estilo: API sin `;` y líneas de hasta 140 (`apps/api/.prettierrc`), web con `;` y 100 (`apps/web/.prettierrc`). `.prettierignore` excluye generados, migraciones y markdown. Si `check` falla por formato: `bun run format`. No discutir estilo: lo decide Prettier.
 - **TypeScript `~6.0.3` en todos los workspaces y React `19.3.0` exacto en la web:** la web typechequea archivos de la API y todo comparte el `node_modules` raíz, así que las versiones tienen que ir juntas (se cambian a la vez en todos los `package.json`).
