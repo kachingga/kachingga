@@ -38,7 +38,7 @@ describe('ForgotPassword', () => {
       screen.getByText((_, el) =>
         Boolean(
           el?.tagName === 'P' &&
-            el.textContent?.startsWith('Si hay una cuenta con test@example.com, te llegó un mail'),
+          el.textContent?.startsWith('Si hay una cuenta con test@example.com, te llegó un mail'),
         ),
       ),
     ).toBeInTheDocument();
