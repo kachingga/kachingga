@@ -1,0 +1,31 @@
+# Daily check of the dependencies in bun.lock against known vulnerabilities (Dependabot has no security
+# updates for Bun). It fails on high or critical ones, and GitHub emails the failure.
+# Logs are public: it doesn't print which ones. What to do when it fails: docs/claude/repo/dependencias.md.
+name: Vulnerabilidades en dependencias
+
+on:
+  schedule:
+    - cron: '0 12 * * *' # Every day 12:00 UTC (09:00 in Argentina)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    name: bun audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.3.12
+      # Reads bun.lock only: nothing gets installed.
+      - name: Buscar vulnerabilidades altas o críticas
+        run: |
+          if ! bun audit --audit-level=high > /dev/null 2>&1; then
+            echo "::error::Hay dependencias con vulnerabilidades altas o críticas (o no se pudo consultar). Correr 'bun audit' en local: docs/claude/repo/dependencias.md."
+            exit 1
+          fi
+          echo "Sin vulnerabilidades altas ni críticas."

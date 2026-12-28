@@ -1,9 +1,38 @@
-# Solo GitHub Actions: las dependencias de la app se actualizan a mano (`bun add` en cada workspace), no con Dependabot.
+# Dependabot no arregla vulnerabilidades en proyectos de Bun: eso lo avisa audit.yml.
+# Cómo se revisan estos PRs: docs/claude/repo/dependencias.md
 version: 2
 updates:
+  - package-ecosystem: bun
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '09:00'
+      timezone: America/Argentina/Buenos_Aires
+    # No tomar versiones recién publicadas: una maliciosa suele detectarse en los primeros días.
+    cooldown:
+      default-days: 7
+      semver-major-days: 30
+    groups:
+      # Tienen que ir a la misma versión, también en las mayores.
+      prisma:
+        patterns: ['prisma', '@prisma/*']
+      react:
+        patterns: ['react', 'react-dom', '@types/react', '@types/react-dom']
+      minor-y-patch:
+        update-types: [minor, patch]
+    open-pull-requests-limit: 5
+    labels: [dependencies, e2e]
+    assignees: [gbbelloponce]
+    commit-message:
+      prefix: chore
+      include: scope
+
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: monthly
+    labels: [dependencies, github_actions]
+    assignees: [gbbelloponce]
     commit-message:
       prefix: ci
