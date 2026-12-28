@@ -4,7 +4,7 @@ import { EXIF_WITH_GPS, fakeJpeg, jpegBlock } from './jpegFixture'
 
 const markers = (bytes: Uint8Array) => {
   const found: number[] = []
-  for (let i = 2; i + 3 < bytes.length; ) {
+  for (let i = 2; i + 3 < bytes.length;) {
     const marker = bytes[i + 1]!
     found.push(marker)
     if (marker === 0xda) break
