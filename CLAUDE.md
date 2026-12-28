@@ -313,7 +313,7 @@ Cada app tiene un `.env.sample` commiteado que dice qué variables hacen falta y
 > Claude: nunca correr nada contra **prod** (`db:migrate:prod`, scripts con `.env.prod`) salvo que el usuario lo pida explícitamente. **Nunca resetear la contraseña de una base de Supabase** ni sugerirlo como solución: rompe el `.env` de todos. Para armar un `.env`, guiar con la tabla de `README.md` → "Armar los `.env`"; la contraseña de la base se le pide a Galo.
 
 ### Tooling del monorepo — no romper
-- Husky (`pre-commit` = `bun run check`, `commit-msg` = Conventional Commits, hooks que regeneran Prisma), `bunfig.toml` con `linker = "hoisted"`, Prettier con config por app (si falla el formato: `bun run format`; no discutir estilo), **TypeScript `~6.0.3` y React `19.3.0` en todos los workspaces**. Detalle y por qué: **`docs/claude/repo/tooling.md`** (leerlo antes de tocar hooks, `package.json`, `bunfig.toml`, Prettier o versiones).
+- Husky (`pre-commit` = `bun run check`, `commit-msg` = Conventional Commits, hooks que regeneran Prisma), `bunfig.toml` con `linker = "hoisted"`, Prettier con config por app (si falla el formato: `bun run format`; no discutir estilo), **TypeScript `~6.0.3` y React en versión exacta**. Detalle y por qué: **`docs/claude/repo/tooling.md`** (leerlo antes de tocar hooks, `package.json`, `bunfig.toml`, Prettier o versiones).
 
 ---
 
