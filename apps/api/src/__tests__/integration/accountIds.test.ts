@@ -4,7 +4,7 @@
 // it's added to `calls` (or to `exempt`, with the reason).
 import { afterAll, describe, expect, test } from 'bun:test'
 import crypto from 'node:crypto'
-import webpush from 'web-push'
+import * as webpush from 'web-push'
 import { configurePhotos } from '../../lib/photos'
 import { configurePush } from '../../lib/push'
 import { fakeJpegBase64 } from '../jpegFixture'
