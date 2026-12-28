@@ -22,5 +22,9 @@
   "devDependencies": {
     "husky": "^9.1.7",
     "prettier": "3.6.2"
+  },
+  "overrides": {
+    "effect": "3.22.6",
+    "mysql2": "3.26.7"
   }
 }
