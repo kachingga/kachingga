@@ -820,7 +820,11 @@ export function GroupDetail() {
                             vos: {formatCents(myShare.amountCents, expense.currency)}
                           </p>
                         ) : (
-                          <p className="text-xs text-muted-foreground">no participás</p>
+                          <p className="text-xs text-muted-foreground">
+                            {expense.paidBy.id === g.myParticipantId
+                              ? 'pagaste vos'
+                              : 'no participás'}
+                          </p>
                         )}
                       </div>
                     </>
