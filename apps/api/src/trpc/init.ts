@@ -14,6 +14,7 @@ import {
 import type { Context } from './context'
 
 const INTERNAL_MESSAGE = 'Error interno. Intentá de nuevo.'
+const UNAUTHORIZED_MESSAGE = 'Tu sesión no está activa. Probá de nuevo o volvé a entrar.'
 
 const t = initTRPC.context<Context>().create({
   transformer: superjson,
@@ -24,6 +25,7 @@ const t = initTRPC.context<Context>().create({
   errorFormatter({ shape, error }) {
     const internalText = error.message === (error.cause as Error | undefined)?.message || error.message === error.code
     if (error.code === 'INTERNAL_SERVER_ERROR' && internalText) return { ...shape, message: INTERNAL_MESSAGE }
+    if (error.code === 'UNAUTHORIZED') return { ...shape, message: UNAUTHORIZED_MESSAGE }
     if (error.cause instanceof ZodError) return { ...shape, message: error.cause.issues[0]?.message ?? shape.message }
     return shape
   },
