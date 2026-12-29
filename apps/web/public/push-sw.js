@@ -17,6 +17,8 @@ self.addEventListener('push', (event) => {
         body: data.body || 'Tenés notificaciones nuevas',
         // One per group: the newest replaces the previous one
         tag: data.tag,
+        // …but it alerts again (a replacement is silent by default). Not allowed without a tag
+        renotify: Boolean(data.tag),
         icon: '/pwa-192x192.png',
         data: { url: data.url },
       });
