@@ -201,7 +201,9 @@ describe('auth', () => {
     expect((await me('valid')).status).toBe(200)
     const res = await me('fake')
     expect(res.status).toBe(401)
-    expect(((await res.json()) as ErrorBody).error.json.data.code).toBe('UNAUTHORIZED')
+    const { error } = (await res.json()) as ErrorBody
+    expect(error.json.data.code).toBe('UNAUTHORIZED')
+    expect(error.json.message).toMatch(/^Tu sesión no está activa/) // never the bare code
   })
 
   test('when the session was signed in with the password or Google (`amr`) is read only from a token Supabase validated', async () => {
