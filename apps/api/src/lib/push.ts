@@ -213,10 +213,18 @@ export function pushPayload(n: ReturnType<typeof toNotificationView>, unreadInGr
 }
 
 /**
+ * The group as a push `Topic` (an undelivered one is replaced by the next with the same topic). Apple
+ * decodes it as base64url and answers 400 BadWebPushTopic if it can't: a group id (25 characters)
+ * never can, so it goes hashed, as the 32 characters (24 bytes) that are the maximum.
+ */
+export const pushTopic = (groupId: string) => crypto.createHash('sha256').update(groupId).digest().subarray(0, 24).toString('base64url')
+
+/**
  * Sends one person's latest unread notification of a group to each of their devices. Nothing if
  * they have none, the group is muted for them, or they already read everything. A device that can't
  * get it is deleted: its keys don't work, or the push service doesn't know it anymore or rejects it
- * (400 / 403 / 404 / 410: unsubscribed, the browser's data cleared, made with another VAPID key).
+ * (403 / 404 / 410: unsubscribed, the browser's data cleared, made with another VAPID key). A 400 is
+ * our request being wrong, not the device: it stays, and Sentry gets the reason.
  */
 export async function sendGroupPush(userId: string, groupId: string) {
   if (!state) return
@@ -255,8 +263,7 @@ export async function sendGroupPush(userId: string, groupId: string) {
             {
               vapidDetails: { subject: VAPID_SUBJECT, ...keys },
               TTL: PUSH_TTL_SECONDS,
-              // An undelivered one is replaced by the next of the same group (cuid: valid as a topic)
-              topic: groupId,
+              topic: pushTopic(groupId),
             },
           )
         } catch {
@@ -271,10 +278,11 @@ export async function sendGroupPush(userId: string, groupId: string) {
           signal: AbortSignal.timeout(10_000),
         }).catch(() => null) // the network or the push service down: this one is lost, like a phone off
         if (!response || response.ok) return
-        if ([400, 403, 404, 410].includes(response.status)) await forget(device.id)
-        else if (response.status < 500 && response.status !== 429) {
-          // Our request was wrong (the payload, our VAPID key): worth knowing
-          reportError(new Error(`Push rejected: ${response.status}`), { feature: 'push' })
+        if ([403, 404, 410].includes(response.status)) await forget(device.id)
+        if (![404, 410, 429].includes(response.status) && response.status < 500) {
+          // Our request was wrong (the headers, the payload, our VAPID key): worth knowing, and why
+          const reason = (await response.text().catch(() => '')).slice(0, 200)
+          reportError(new Error(`Push rejected: ${response.status} ${reason}`.trim()), { feature: 'push' })
         }
       }),
     ),
