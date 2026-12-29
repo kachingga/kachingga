@@ -137,7 +137,7 @@ describe('Settlements', () => {
     });
     await user.click(await screen.findByRole('button', { name: 'Registrar pago' }));
     await user.selectOptions(screen.getByLabelText('Moneda'), 'USD');
-    expect(await screen.findByLabelText(/Tipo de cambio: 1 USD =/)).toHaveValue('1.555');
+    expect(await screen.findByLabelText(/Tipo de cambio: 1 USD =/)).toHaveValue('1555');
   });
 
   const fixSettlement = {

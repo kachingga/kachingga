@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
   caretAfterFormat,
+  commaAsDecimal,
   evaluateExpression,
   formatExpression,
   hasOperator,
@@ -31,11 +32,11 @@ const operators: { operator: Operator; label: string }[] = [
 ];
 
 /**
- * Amount field that also takes a calculation ("12.000 + 3.500 + 8.000 ÷ 4", #167): like
- * <NumberInput>, it shows numbers in the browser's language and hands back the normalized value,
- * here the result (updated while typing; an unfinished calculation keeps the last one). While
- * focused, a row of + − × ÷ shows below it (the phone's number pad doesn't have them) with the
- * result. On leaving the field it shows the result.
+ * Amount field that also takes a calculation ("12000 + 3500 + 8000 ÷ 4", #167): like
+ * <NumberInput>, it has no thousands separators and hands back the normalized value, here the
+ * result (updated while typing; an unfinished calculation keeps the last one). While focused, a
+ * row of + − × ÷ shows below it (the phone's number pad doesn't have them) with the result. On
+ * leaving the field it shows the result.
  *
  * The wrapper is `display: contents`, so the input and the row are laid out by the parent: in a
  * `flex flex-wrap` row the operators go to their own line.
@@ -47,7 +48,7 @@ export function CalculatorInput({ value, onValueChange, decimals = 2, ...props }
   const [focused, setFocused] = useState(false);
   const pendingCaret = useRef<number | null>(null);
 
-  const shown = text ?? formatValue(value, decimals);
+  const shown = text ?? formatExpression(formatValue(value, decimals), decimals);
 
   // Formatting moves the caret to the end: put it back where it was (the DOM is outside React).
   useLayoutEffect(() => {
@@ -57,7 +58,8 @@ export function CalculatorInput({ value, onValueChange, decimals = 2, ...props }
     pendingCaret.current = null;
   });
 
-  function apply(typed: string, caret: number) {
+  function apply(input: string, caret: number) {
+    const typed = commaAsDecimal(input);
     const formatted = formatExpression(typed, decimals);
     pendingCaret.current = caretAfterFormat(typed, caret, formatted);
     setText(formatted);
@@ -86,6 +88,8 @@ export function CalculatorInput({ value, onValueChange, decimals = 2, ...props }
         if (e.currentTarget.contains(e.relatedTarget)) return;
         setFocused(false);
         setText(null);
+        // A rejected key (a third decimal) leaves it set: it'd undo Tab's select-all next time.
+        pendingCaret.current = null;
       }}
     >
       <Input
@@ -131,7 +135,7 @@ export function CalculatorInput({ value, onValueChange, decimals = 2, ...props }
   );
 }
 
-/** The value as the field shows it ("1500.5" → "1.500,5" in es-AR). */
+/** The value with thousands, for the result ("1500.5" → "1.500,5" in es-AR). */
 function formatValue(value: string, decimals: number): string {
   const number = toNumber(value);
   return number === null ? '' : formatNumber(number, decimals);

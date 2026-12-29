@@ -150,7 +150,7 @@ describe('ExpenseForm (amounts, dates and currencies)', () => {
     });
     await fillBasics(user, '20');
     await user.selectOptions(screen.getByLabelText('Moneda'), 'USD');
-    expect(await screen.findByDisplayValue('1.555')).toBeInTheDocument();
+    expect(await screen.findByDisplayValue('1555')).toBeInTheDocument();
     expect(screen.getByText('≈ $ 31.100,00')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Agregar gasto' }));
 
@@ -198,7 +198,7 @@ describe('ExpenseForm (amounts, dates and currencies)', () => {
     });
     await fillBasics(user, '31.100');
     await user.selectOptions(screen.getByLabelText('Moneda'), 'ARS');
-    expect(await screen.findByLabelText(/Tipo de cambio: 1 USD =/)).toHaveValue('1.555');
+    expect(await screen.findByLabelText(/Tipo de cambio: 1 USD =/)).toHaveValue('1555');
     await user.click(screen.getByRole('button', { name: 'Agregar gasto' }));
 
     await waitFor(() => expect(create.calls).toHaveLength(1));
@@ -256,7 +256,7 @@ describe('ExpenseForm (optimistic save)', () => {
     await user.click(screen.getByRole('button', { name: 'Revisar' }));
 
     expect(await screen.findByDisplayValue('Cena')).toBeInTheDocument();
-    expect(screen.getByLabelText('Monto')).toHaveValue('1.500');
+    expect(screen.getByLabelText('Monto')).toHaveValue('1500');
   });
 
   it("doesn't save a split by amount that doesn't add up", async () => {
@@ -291,8 +291,8 @@ describe('ExpenseForm (optimistic save)', () => {
     await user.click(screen.getByRole('button', { name: 'Por monto' }));
     await user.type(screen.getByLabelText('Monto de Juan'), '8000+2400/4*3');
     await user.type(screen.getByLabelText('Monto de Tuke'), '2000+2400/4');
-    expect(screen.getByLabelText('Monto')).toHaveValue('12.400');
-    expect(screen.getByLabelText('Monto de Juan')).toHaveValue('9.800');
+    expect(screen.getByLabelText('Monto')).toHaveValue('12400');
+    expect(screen.getByLabelText('Monto de Juan')).toHaveValue('9800');
     expect(screen.getByText(/Suma: \$\s12\.400,00/)).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Agregar gasto' }));
@@ -323,9 +323,9 @@ describe('ExpenseForm (amount from the parts, #168)', () => {
     expect(screen.getByText('El monto se completa con la suma de las partes')).toBeInTheDocument();
 
     await user.type(screen.getByLabelText('Monto de Tuke'), '100.000');
-    expect(screen.getByLabelText('Monto')).toHaveValue('100.000');
+    expect(screen.getByLabelText('Monto')).toHaveValue('100000');
     await user.type(screen.getByLabelText('Monto de Juan'), '33.000');
-    expect(screen.getByLabelText('Monto')).toHaveValue('133.000');
+    expect(screen.getByLabelText('Monto')).toHaveValue('133000');
     expect(
       screen.getByText(/El monto es la suma de las partes: \$\s133\.000,00/),
     ).toBeInTheDocument();
@@ -356,11 +356,11 @@ describe('ExpenseForm (amount from the parts, #168)', () => {
     await user.click(screen.getByRole('button', { name: 'Por monto' }));
     await user.type(screen.getByLabelText('Monto de Tuke'), '100.000');
     await user.type(screen.getByLabelText('Monto de Juan'), '33.000');
-    expect(screen.getByLabelText('Monto')).toHaveValue('100.000');
+    expect(screen.getByLabelText('Monto')).toHaveValue('100000');
     expect(screen.getByText(/sobran \$\s33\.000,00/)).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Usar la suma como monto' }));
-    expect(screen.getByLabelText('Monto')).toHaveValue('133.000');
+    expect(screen.getByLabelText('Monto')).toHaveValue('133000');
     expect(
       screen.queryByRole('button', { name: 'Usar la suma como monto' }),
     ).not.toBeInTheDocument();
@@ -401,7 +401,7 @@ describe('ExpenseForm (amount from the parts, #168)', () => {
     const juan = await screen.findByLabelText('Monto de Juan');
     await user.clear(juan);
     await user.type(juan, '23.000');
-    expect(screen.getByLabelText('Monto')).toHaveValue('133.000');
+    expect(screen.getByLabelText('Monto')).toHaveValue('133000');
     expect(screen.getByText(/faltan \$\s10\.000,00/)).toBeInTheDocument();
   });
 });

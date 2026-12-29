@@ -1,6 +1,6 @@
-import { getLocale, numberSeparators } from '@/lib/format';
+import { numberSeparators } from '@/lib/format';
 
-// Calculations typed in an amount field ("12.000 + 3.500 + 8.000 ÷ 4", #167): numbers in the
+// Calculations typed in an amount field ("12000 + 3500 + 8000 ÷ 4", #167): numbers in the
 // browser's language and + − × ÷, with × and ÷ before + and − (no parentheses). Used by
 // <CalculatorInput>; the result goes to the form as a normalized numeric string, like <NumberInput>.
 
@@ -27,6 +27,16 @@ export function isOperatorKey(char: string | undefined): boolean {
 const MAX_RESULT = Number.MAX_SAFE_INTEGER / 100;
 
 type Token = { number: string } | { operator: Operator };
+
+/**
+ * A "," typed where the language's decimal separator is another one (en-US) also means decimals:
+ * "1500,5" → "1500.5". Only a lone comma with up to two digits after it, so a pasted
+ * "309,121.44" or "1,500" keeps its thousands. The length doesn't change (nor does the caret).
+ */
+export function commaAsDecimal(text: string): string {
+  const { decimal } = numberSeparators();
+  return text.replace(/(^|[^\d.,])(\d*),(\d{0,2})(?![\d.,])/g, `$1$2${decimal}$3`);
+}
 
 /**
  * What was typed, as numbers and operators. Thousands separators and spaces are dropped (in es-AR
@@ -57,17 +67,17 @@ function tokenize(text: string, decimals: number): Token[] {
   return tokens;
 }
 
-/** A number as typed ("1500.5") in the browser's language, with thousands ("1.500,5"). */
+/** A number as typed ("1500.5") with the language's decimal separator ("1500,5"). */
 function formatTypedNumber(number: string): string {
   const { decimal } = numberSeparators();
   const [whole = '', fraction] = number.split('.');
-  const grouped = whole === '' ? '' : new Intl.NumberFormat(getLocale()).format(BigInt(whole));
-  return fraction === undefined ? grouped : `${grouped}${decimal}${fraction}`;
+  const integer = whole === '' ? '' : String(BigInt(whole)); // no leading zeros
+  return fraction === undefined ? integer : `${integer}${decimal}${fraction}`;
 }
 
 /**
- * What the field shows for what was typed: numbers with thousands and operators spaced
- * ("1000+600/4" → "1.000 + 600 ÷ 4" in es-AR). Doesn't fix the calculation: "5 + × 2" stays.
+ * What the field shows for what was typed: numbers without thousands and operators spaced
+ * ("1000+600/4" → "1000 + 600 ÷ 4"). Doesn't fix the calculation: "5 + × 2" stays.
  */
 export function formatExpression(text: string, decimals = 2): string {
   return tokenize(text, decimals)
