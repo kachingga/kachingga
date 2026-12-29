@@ -1,6 +1,11 @@
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { caretAfterFormat, evaluateExpression, formatExpression } from '@/lib/calculator';
+import {
+  caretAfterFormat,
+  commaAsDecimal,
+  evaluateExpression,
+  formatExpression,
+} from '@/lib/calculator';
 
 function asBrowser(language: string) {
   Object.defineProperty(window.navigator, 'language', { value: language, configurable: true });
@@ -57,20 +62,41 @@ describe('evaluateExpression', () => {
 describe('formatExpression', () => {
   afterEach(() => asBrowser('es-AR'));
 
-  it('shows thousands and spaced operators', () => {
-    expect(formatExpression('12000+3500+8000/4')).toBe('12.000 + 3.500 + 8.000 ÷ 4');
-    expect(formatExpression('1500,5*2-1')).toBe('1.500,5 × 2 − 1');
+  it('drops thousands and spaces operators', () => {
+    expect(formatExpression('12.000+3500+8000/4')).toBe('12000 + 3500 + 8000 ÷ 4');
+    expect(formatExpression('1500,5*2-1')).toBe('1500,5 × 2 − 1');
   });
 
   it('keeps what is still being typed', () => {
-    expect(formatExpression('1500,')).toBe('1.500,');
+    expect(formatExpression('1500,')).toBe('1500,');
     expect(formatExpression('5+')).toBe('5 +');
     expect(formatExpression('')).toBe('');
   });
 
   it('follows the browser language', () => {
     asBrowser('en-US');
-    expect(formatExpression('1500.5+1000')).toBe('1,500.5 + 1,000');
+    expect(formatExpression('1500.5+1000')).toBe('1500.5 + 1000');
+  });
+});
+
+describe('commaAsDecimal', () => {
+  afterEach(() => asBrowser('es-AR'));
+
+  it('reads a typed "," as decimals where the language uses "."', () => {
+    asBrowser('en-US');
+    expect(commaAsDecimal('309121,')).toBe('309121.');
+    expect(commaAsDecimal('309121,44 + 10,5')).toBe('309121.44 + 10.5');
+  });
+
+  it('leaves pasted thousands alone', () => {
+    asBrowser('en-US');
+    expect(commaAsDecimal('309,121.44')).toBe('309,121.44');
+    expect(commaAsDecimal('1,500')).toBe('1,500');
+    expect(commaAsDecimal('1,234,567')).toBe('1,234,567');
+  });
+
+  it('changes nothing in es-AR', () => {
+    expect(commaAsDecimal('309.121,44')).toBe('309.121,44');
   });
 });
 

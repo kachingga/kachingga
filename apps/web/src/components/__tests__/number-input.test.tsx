@@ -26,7 +26,7 @@ describe('NumberInput', () => {
     const user = userEvent.setup();
     render(<Field />);
     await user.type(screen.getByLabelText('Monto'), '1500,5');
-    expect(screen.getByLabelText('Monto')).toHaveValue('1.500,5');
+    expect(screen.getByLabelText('Monto')).toHaveValue('1500,5');
     expect(screen.getByRole('status')).toHaveTextContent('1500.5');
   });
 
@@ -34,7 +34,7 @@ describe('NumberInput', () => {
     const user = userEvent.setup();
     render(<Field />);
     await user.type(screen.getByLabelText('Monto'), '1.500,25');
-    expect(screen.getByLabelText('Monto')).toHaveValue('1.500,25');
+    expect(screen.getByLabelText('Monto')).toHaveValue('1500,25');
     expect(screen.getByRole('status')).toHaveTextContent('1500.25');
   });
 
@@ -47,7 +47,7 @@ describe('NumberInput', () => {
 
   it('shows a stored value formatted', () => {
     render(<Field initial="31100" />);
-    expect(screen.getByLabelText('Monto')).toHaveValue('31.100');
+    expect(screen.getByLabelText('Monto')).toHaveValue('31100');
   });
 
   it('follows the browser language', async () => {
@@ -55,7 +55,32 @@ describe('NumberInput', () => {
     const user = userEvent.setup();
     render(<Field />);
     await user.type(screen.getByLabelText('Monto'), '1500.5');
-    expect(screen.getByLabelText('Monto')).toHaveValue('1,500.5');
+    expect(screen.getByLabelText('Monto')).toHaveValue('1500.5');
     expect(screen.getByRole('status')).toHaveTextContent('1500.5');
+  });
+
+  it('takes "," as decimals in an English browser, two at most', async () => {
+    asBrowser('en-US');
+    const user = userEvent.setup();
+    render(<Field />);
+    const input = screen.getByLabelText('Monto');
+    await user.type(input, '309121');
+    expect(input).toHaveValue('309121'); // no thousands separators
+    await user.type(input, ',449');
+    expect(input).toHaveValue('309121.44');
+    expect(screen.getByRole('status')).toHaveTextContent('309121.44');
+    await user.tab();
+    expect(input).toHaveValue('309121.44');
+  });
+
+  it('can be edited again after leaving it, without the thousands getting in the way', async () => {
+    asBrowser('en-US');
+    const user = userEvent.setup();
+    render(<Field initial="309121" />);
+    const input = screen.getByLabelText('Monto');
+    expect(input).toHaveValue('309121');
+    await user.type(input, '5,5');
+    expect(input).toHaveValue('3091215.5');
+    expect(screen.getByRole('status')).toHaveTextContent('3091215.5');
   });
 });
