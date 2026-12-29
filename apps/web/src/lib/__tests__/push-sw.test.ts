@@ -48,6 +48,7 @@ describe('push-sw.js', () => {
     expect(sw.self.registration.showNotification).toHaveBeenCalledWith('Bariloche', {
       body: 'Román agregó «Cena»',
       tag: 'g1',
+      renotify: true, // the next one of the group replaces it, but alerts again
       icon: '/pwa-192x192.png',
       data: { url: '/grupos/g1/gastos/e1' },
     });
@@ -66,7 +67,8 @@ describe('push-sw.js', () => {
     });
     expect(sw.self.registration.showNotification).toHaveBeenCalledWith(
       'Kachingga',
-      expect.objectContaining({ body: 'Tenés notificaciones nuevas' }),
+      // Without a tag, `renotify: true` would throw and show nothing
+      expect.objectContaining({ body: 'Tenés notificaciones nuevas', renotify: false }),
     );
   });
 
