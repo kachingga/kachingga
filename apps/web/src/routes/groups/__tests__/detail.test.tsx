@@ -291,6 +291,44 @@ describe('GroupDetail', () => {
     expect(screen.getByText(/^vos: \$\s?400,00$/)).toBeInTheDocument();
   });
 
+  it("says I paid when I'm not in the split, and that I'm not in it only if someone else paid", async () => {
+    const expense = (id: string, paidBy: { id: string; name: string }) => ({
+      id,
+      description: `Gasto ${id}`,
+      categoryId: 'cat-food',
+      category: { id: 'cat-food', name: 'Comida', icon: 'utensils', color: 'tangerine' },
+      date: new Date('2026-11-04T12:00:00Z'),
+      amountCents: 80000,
+      currency: 'ARS',
+      exchangeRate: null,
+      splitType: 'EQUAL',
+      paidById: paidBy.id,
+      paidBy,
+      splits: [
+        {
+          expenseId: id,
+          participantId: 'p2',
+          amountCents: 80000,
+          percentage: null,
+          participant: { id: 'p2', name: 'Tuke' },
+        },
+      ],
+    });
+    renderWithApi(<GroupDetail />, {
+      'groups.get': () => fixGroup,
+      'balances.get': () => fixBalances,
+      'expenses.list': () => ({
+        items: [
+          expense('e1', { id: 'p1', name: 'Juan' }),
+          expense('e2', { id: 'p2', name: 'Tuke' }),
+        ],
+        nextCursor: null,
+      }),
+    });
+    expect((await screen.findByText('Gasto e1')).closest('li')).toHaveTextContent('pagaste vos');
+    expect(screen.getByText('Gasto e2').closest('li')).toHaveTextContent('no participás');
+  });
+
   it('shows an expense that is still being saved, without a link to it', async () => {
     const saving = {
       id: 'temp-1',
