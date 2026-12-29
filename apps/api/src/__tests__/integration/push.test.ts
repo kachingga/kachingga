@@ -4,7 +4,7 @@ import { afterAll, beforeEach, describe, expect, mock, test } from 'bun:test'
 import crypto from 'node:crypto'
 import * as ece from 'http_ece'
 import * as webpush from 'web-push'
-import { configurePush, DEVICE_TTL_DAYS, MAX_DEVICES_PER_USER, MAX_PUSHES_IN_FLIGHT, sendGroupPush } from '../../lib/push'
+import { configurePush, DEVICE_TTL_DAYS, MAX_DEVICES_PER_USER, MAX_PUSHES_IN_FLIGHT, pushTopic, sendGroupPush } from '../../lib/push'
 import { setupTestApi } from './setup'
 
 const { caller, anonymous, prisma } = await setupTestApi()
@@ -248,7 +248,7 @@ describe('what reaches the devices', () => {
     expect(toPhone.init.method).toBe('POST')
     expect(toPhone.init.headers).toMatchObject({
       TTL: '86400',
-      Topic: group.id,
+      Topic: pushTopic(group.id),
       'Content-Encoding': 'aes128gcm',
       Authorization: expect.stringMatching(/^vapid t=.+, k=/),
     })
@@ -273,6 +273,15 @@ describe('what reaches the devices', () => {
     })
   })
 
+  test('the topic is one Apple accepts: it decodes as base64url (a group id, 25 characters, never does)', async () => {
+    const { group } = await scenario()
+    const topic = pushTopic(group.id)
+    expect(topic).toMatch(/^[A-Za-z0-9_-]{32}$/)
+    expect(Buffer.from(topic, 'base64url').toString('base64url')).toBe(topic)
+    expect(pushTopic(group.id)).toBe(topic) // the same group, the same topic: the next one replaces it
+    expect(pushTopic('otro')).not.toBe(topic)
+  })
+
   test('nothing if they already read it, or muted the group', async () => {
     const { beto, betoId, group, cena } = await scenario()
     await beto.notifications.subscribeDevice(browser().subscription)
@@ -289,9 +298,10 @@ describe('what reaches the devices', () => {
     expect(await beto.notifications.unreadCount()).toBe(1)
   })
 
-  test("a device that can't get it is deleted (400 / 403 / 404 / 410); a passing or our own error keeps it", async () => {
+  test("a device that can't get it is deleted (403 / 404 / 410); a passing or our own error (400) keeps it", async () => {
     const { beto, betoId, group, cena } = await scenario()
     const statuses = [410, 404, 403, 400, 503, 429, 401]
+    const gone = 3
     const devices = statuses.map(() => browser())
     for (const device of devices) await beto.notifications.subscribeDevice(device.subscription)
     answer = (url) => new Response(null, { status: statuses[devices.findIndex((d) => d.subscription.endpoint === url)] })
@@ -301,7 +311,7 @@ describe('what reaches the devices', () => {
     const left = await prisma.pushSubscription.findMany({ where: { userId: betoId }, select: { endpoint: true } })
     expect(left.map((d) => d.endpoint).sort()).toEqual(
       devices
-        .slice(4)
+        .slice(gone)
         .map((d) => d.subscription.endpoint)
         .sort(),
     )
