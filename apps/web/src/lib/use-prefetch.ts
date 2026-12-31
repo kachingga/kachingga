@@ -1,6 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 
 import { useTRPC } from '@/lib/trpc';
+import { currentMonthFilters, toApiFilters } from '@/lib/url-filters';
 
 // Data that's younger than this isn't fetched again when prefetching (hovering a link twice).
 const FRESH_MS = 10_000;
@@ -39,19 +40,20 @@ export function usePrefetch() {
         staleTime: FRESH_MS,
       });
     },
-    /** The filters screen, with no filters applied. */
+    /** The filters screen, as the group opens it: on the current month. */
     filters(groupId: string) {
+      const filters = toApiFilters(currentMonthFilters());
       void queryClient.prefetchQuery({
         ...trpc.savedFilters.list.queryOptions({ groupId }),
         staleTime: FRESH_MS,
       });
       void queryClient.prefetchQuery({
-        ...trpc.expenses.summary.queryOptions({ groupId, filters: {} }),
+        ...trpc.expenses.summary.queryOptions({ groupId, filters }),
         staleTime: FRESH_MS,
       });
       void queryClient.prefetchInfiniteQuery({
         ...trpc.expenses.list.infiniteQueryOptions(
-          { groupId, filters: {} },
+          { groupId, filters },
           { getNextPageParam: (last) => last.nextCursor },
         ),
         staleTime: FRESH_MS,
