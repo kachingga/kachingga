@@ -1,6 +1,15 @@
 import type { ExpenseFilters } from '@kachingga/api/schemas';
 
-import { centsToNumeric, endOfDay, startOfDay, toCents, toDay, toNumber } from '@/lib/format';
+import {
+  centsToNumeric,
+  endOfDay,
+  monthRange,
+  startOfDay,
+  toCents,
+  toDay,
+  today,
+  toNumber,
+} from '@/lib/format';
 
 // The expense filters live in the URL (`/grupos/:id/filtros?pago=…&desde=…`), so they survive going
 // to an expense and back, and a filtered list can be reloaded or shared. The URL keeps what the
@@ -82,6 +91,12 @@ export function writeUrlFilters(filters: UrlFilters): URLSearchParams {
   set(PARAM.maxAmount, filters.maxAmount);
   set(PARAM.search, filters.search);
   return params;
+}
+
+/** What the filters screen opens with from the group: the current month. */
+export function currentMonthFilters(): UrlFilters {
+  const { from, to } = monthRange(today());
+  return { dateFrom: from, dateTo: to };
 }
 
 /** What the API takes (`expenses.list`, `expenses.summary`, `expenses.export`, saved filters). */

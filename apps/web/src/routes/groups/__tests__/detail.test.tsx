@@ -2,6 +2,7 @@ import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
+import { endOfDay, monthRange, startOfDay, today } from '@/lib/format';
 import { apiError, neverResolves, renderWithApi } from '@/test/render';
 import { GroupDetail } from '@/routes/groups/detail';
 
@@ -51,6 +52,34 @@ const fixBalances = [
 const fixExpenses = { items: [], nextCursor: null };
 
 describe('GroupDetail', () => {
+  it('opens the filters on the current month, and preloads exactly that', async () => {
+    const summaries: unknown[] = [];
+    const lists: unknown[] = [];
+    renderWithApi(<GroupDetail />, {
+      'groups.get': () => fixGroup,
+      'balances.get': () => fixBalances,
+      'expenses.list': (input) => {
+        lists.push((input as { filters?: unknown }).filters);
+        return fixExpenses;
+      },
+      'expenses.summary': (input) => {
+        summaries.push((input as { filters: unknown }).filters);
+        return [];
+      },
+      'savedFilters.list': () => [],
+    });
+    const { from, to } = monthRange(today());
+    const link = await screen.findByRole('link', { name: 'Filtros y totales' });
+    expect(link).toHaveAttribute(
+      'href',
+      expect.stringMatching(new RegExp(`/filtros\\?desde=${from}&hasta=${to}$`)),
+    );
+    await userEvent.setup().hover(link);
+    const month = { dateFrom: startOfDay(from), dateTo: endOfDay(to) };
+    await waitFor(() => expect(summaries).toEqual([month]));
+    expect(lists).toContainEqual(month);
+  });
+
   it('shows loading state', () => {
     renderWithApi(<GroupDetail />, {
       'groups.get': neverResolves,

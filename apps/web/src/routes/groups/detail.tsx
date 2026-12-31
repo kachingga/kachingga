@@ -40,6 +40,7 @@ import { GROUP_PHOTO_SIDE, photoOf } from '@/lib/photo';
 import { usePhotoInput } from '@/lib/use-photo-input';
 import { copyText, shareInviteCode } from '@/lib/share';
 import { useTRPC } from '@/lib/trpc';
+import { currentMonthFilters, writeUrlFilters } from '@/lib/url-filters';
 import { prefetchOn, usePrefetch } from '@/lib/use-prefetch';
 import { isTemp } from '@/lib/optimistic';
 import { useConfirm } from '@/lib/use-confirm';
@@ -575,7 +576,7 @@ export function GroupDetail() {
             </Button>
             <Button asChild variant="outline" size="sm">
               <Link
-                to={`/grupos/${groupId}/filtros`}
+                to={`/grupos/${groupId}/filtros?${writeUrlFilters(currentMonthFilters())}`}
                 {...prefetchOn(() => prefetch.filters(groupId!))}
               >
                 <PieChart />
