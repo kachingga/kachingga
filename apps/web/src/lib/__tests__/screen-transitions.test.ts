@@ -37,6 +37,10 @@ describe('screenDirection', () => {
     expect(screenDirection('/cuenta', at('/grupos'), NavigationType.Push)).toBe('forward');
   });
 
+  it('the first screen after `/` (opening the app) does not animate', () => {
+    expect(screenDirection('/', at('/grupos'), NavigationType.Replace)).toBe('none');
+  });
+
   it('no animation when the browser already animated the back (Safari swipe from the edge)', () => {
     popstate(true);
     expect(screenDirection('/grupos/g1', at('/grupos'), NavigationType.Pop)).toBe('none');

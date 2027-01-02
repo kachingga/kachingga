@@ -45,13 +45,15 @@ if (typeof window !== 'undefined') {
 /**
  * The direction of a navigation from the screen at `from` (a path) to `location`, arrived at by
  * `navType`. Going up to a screen that contains the current one (e.g. "Mis grupos" from a group,
- * or the group from one of its expenses) is going back too, even with a link.
+ * or the group from one of its expenses) is going back too, even with a link. `/` only redirects
+ * when opening the app (AfterGoogle): what comes next is the first screen.
  */
 export function screenDirection(
   from: string,
   location: Location,
   navType: NavigationType,
 ): Direction {
+  if (from === '/') return 'none';
   // POP = the browser's back (button or gesture), `navigate(-1)` or `useGoBack()`.
   if (navType === 'POP') return browserAnimated ? 'none' : 'back';
   if ((location.state as BackState | null)?.back === true) return 'back';

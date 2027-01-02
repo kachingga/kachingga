@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { Session } from '@supabase/supabase-js';
+import { cn } from 'cn';
 import {
   Archive,
   ArchiveRestore,
@@ -160,11 +161,15 @@ export function GroupList() {
               onTouchStart={handleTouchStart}
               onTouchEnd={(e) => handleTouchEnd(e, group.id)}
             >
-              {/* Swipe actions (behind the card, on phones) */}
-              {/* Out of the keyboard and screen readers while hidden behind the card. */}
+              {/* Swipe actions (behind the card, on phones). Hidden unless swiped: pressing the
+                  card shrinks it and they'd show around it. `visibility` in a transition stays
+                  visible until the end, so they last while the card slides back. */}
               <div
                 inert={swipedId !== group.id}
-                className="absolute top-0 right-0 bottom-[3px] flex items-center"
+                className={cn(
+                  'absolute top-0 right-0 bottom-[3px] flex items-center transition-[visibility] duration-150',
+                  swipedId !== group.id && 'invisible',
+                )}
               >
                 <button
                   onClick={(e) => {
@@ -206,7 +211,7 @@ export function GroupList() {
                 }}
                 // `translate` (not `transform`): the tap bounce of `press` uses `transform`.
                 style={{ translate: swipedId === group.id ? '-160px 0' : undefined }}
-                className="press group relative z-10 block w-full rounded-lg border bg-card p-5 text-left shadow-sticker focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+                className="press group relative z-10 block w-full [-webkit-touch-callout:none] select-none [--press-scale:0.98] rounded-lg border bg-card p-5 text-left shadow-sticker focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
               >
                 <span className="flex items-start justify-between gap-3">
                   <Avatar

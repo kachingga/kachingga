@@ -56,6 +56,39 @@ describe('ExpenseForm (new expense)', () => {
   });
 });
 
+describe('ExpenseForm (who is in the split)', () => {
+  it('"Ninguno" takes everyone out, "Todos" puts them back, and each row is a checkbox', async () => {
+    const user = userEvent.setup();
+    renderWithApi(<ExpenseForm />, { 'groups.get': () => fixGroup });
+    await user.click(await screen.findByRole('button', { name: 'Ninguno' }));
+    const me = screen.getByRole('checkbox', { name: /Juan \(yo\)/ });
+    const tuke = screen.getByRole('checkbox', { name: /Tuke/ });
+    expect(me).not.toBeChecked();
+    expect(tuke).not.toBeChecked();
+
+    await user.click(tuke);
+    expect(tuke).toBeChecked();
+    expect(me).not.toBeChecked();
+
+    await user.click(screen.getByRole('button', { name: 'Todos' }));
+    expect(me).toBeChecked();
+    expect(tuke).toBeChecked();
+  });
+
+  it('says what is missing next to the button', async () => {
+    const user = userEvent.setup();
+    renderWithApi(<ExpenseForm />, { 'groups.get': () => fixGroup });
+    await user.type(await screen.findByLabelText('Monto'), '100');
+    await user.type(screen.getByLabelText('Descripción'), 'Cena');
+    await user.click(screen.getByRole('button', { name: 'Ninguno' }));
+    const save = screen.getByRole('button', { name: 'Agregar gasto' });
+    await user.click(save);
+    const error = screen.getByRole('alert');
+    expect(error).toHaveTextContent('Elegí al menos una persona para dividir');
+    expect(save.parentElement).toContainElement(error);
+  });
+});
+
 describe('ExpenseForm (amounts, dates and currencies)', () => {
   async function fillBasics(user: ReturnType<typeof userEvent.setup>, amount: string) {
     await user.type(await screen.findByLabelText('Monto'), amount);

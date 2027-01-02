@@ -101,6 +101,8 @@ describe('GroupList', () => {
     await screen.findByText('Viaje a Floripa');
     const archive = screen.getAllByLabelText('Archivar')[0]!;
     expect(archive.closest('[inert]')).not.toBeNull();
+    // Nor seen around the card when pressing it shrinks it.
+    expect(archive.parentElement).toHaveClass('invisible');
     expect(document.title).toBe('Mis grupos · Kachingga');
   });
 

@@ -17,6 +17,7 @@ La app la usamos nosotros todos los días, sobre todo en el celu: tiene que ser 
   - **Que no le saque toques al de al lado:** de dos controles vecinos, el que va después en el HTML queda arriba, así que su zona no puede llegar al otro: lo que sobresale (`(44 − alto) / 2`: 4 px en un `Button size="sm"`, 10 px en uno `xs`) tiene que ser menor que el espacio entre los dos. Si no hay lugar (un link pegado a un campo, uno arriba de otro), mejor que el control mida 44 px de verdad (`min-h-11`), como las filas de "Igual", "¿Olvidaste tu contraseña?", "Editar categorías" y el menú del grupo.
   - Los links dentro de una oración (Términos, Política de privacidad) quedan como están (WCAG los exceptúa).
 - Que se pueda usar con una mano: acciones principales abajo y al alcance del pulgar.
+- **Formulario largo = botón de guardar flotante:** una barra `sticky bottom-0` con `data-action-bar`, al final del `<form>` (ej. `src/routes/groups/expense-form.tsx`): se ve desde cualquier altura y al llegar al final queda en su lugar. El error del formulario va ahí, arriba del botón. `data-action-bar` agrega `scroll-padding` para que un campo enfocado no quede tapado (`src/index.css`).
 
 ## Los 4 estados de toda pantalla con datos
 1. **Cargando:** skeletons con la forma del contenido. En recargas, mantener los datos viejos visibles.
@@ -44,7 +45,7 @@ La app la usamos nosotros todos los días, sobre todo en el celu: tiene que ser 
 - Modo claro y oscuro con las variables del tema (`componentes-y-tema.md`).
 - HTML semántico (`button`, `label`, `nav`, `main`, headings), foco visible, contraste suficiente (AA: 4,5:1 en texto), `aria-label` en botones con solo ícono.
 - **Cada pantalla tiene un `h1` y un título de pestaña:** `<PageHeader>` pone los dos; si la pantalla arma su propio encabezado, `usePageTitle()` (`src/lib/use-page-title.ts`).
-- **Al abrir una pantalla, el foco va a su `h1`** (`AnimatedLayout`): el lector de pantalla la anuncia y el teclado arranca desde ahí. Si todavía carga, apenas aparece el título; no le saca el foco a un campo con `autoFocus` ni a la barra lateral.
+- **Al abrir una pantalla, el foco va a su `h1`** (`AnimatedLayout`): el lector de pantalla la anuncia y el teclado arranca desde ahí. Si todavía carga, apenas aparece el título; no le saca el foco a un campo con `autoFocus` ni a la barra lateral. **Sin anillo:** el título no es un control (`h1[tabindex='-1']` en `src/index.css`).
 - **Lo que está escondido no se alcanza con Tab:** `inert` (ej. las acciones de deslizar de Mis grupos, detrás de la tarjeta). Un menú propio se cierra con Escape (y el foco vuelve al botón que lo abrió) y tocando afuera.
 - **Foco que no se recorta:** en filas o tarjetas que se tocan enteras dentro de un contenedor con `overflow-hidden`, el anillo va adentro (`focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring`).
 - **axe en los E2E** (`e2e/axe.ts` → `expectAccessible`): login, registro y "¿Olvidaste tu contraseña?" en claro y oscuro (`e2e/accesibilidad.spec.ts`) y la pantalla del grupo con datos (`e2e/recorridos.spec.ts`). No reemplaza probar con teclado y lector de pantalla.

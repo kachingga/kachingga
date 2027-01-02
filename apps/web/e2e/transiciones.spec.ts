@@ -53,6 +53,23 @@ test('las pantallas cambian con View Transitions: hacia adelante y hacia atrás'
   expect((await state(page)).animated?.every((n) => n >= 2)).toBe(true);
 });
 
+test('la pantalla nueva abre arriba y al volver queda donde estaba', async ({ page }) => {
+  // Short enough for both screens to scroll.
+  await page.setViewportSize({ width: 390, height: 400 });
+  await page.goto('/login');
+  const link = page.getByRole('link', { name: 'Creá tu cuenta' });
+  await link.scrollIntoViewIfNeeded();
+  const scrollY = () => page.evaluate(() => Math.round(window.scrollY));
+  await expect.poll(scrollY).toBeGreaterThan(0);
+  await link.click();
+  await expect(page.getByRole('heading', { name: 'Creá tu cuenta' })).toBeVisible();
+  await expect.poll(scrollY).toBe(0);
+
+  await page.goBack();
+  await expect(page.getByRole('heading', { name: 'Qué bueno verte' })).toBeVisible();
+  await expect.poll(scrollY).toBeGreaterThan(0);
+});
+
 test('con "reducir movimiento" no se anima nada', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/login');
