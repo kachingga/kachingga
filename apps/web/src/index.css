@@ -75,8 +75,13 @@
   animation-duration: 380ms;
   animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
 }
-/* The screen slides inside its column (not over the sidebar on wide screens). */
+/*
+ * The screen slides inside its column (not over the sidebar on wide screens), and only sideways:
+ * the new one is already scrolled to its place (src/lib/screen-scroll.ts), so the group doesn't
+ * animate from the old one's position (it would also move up or down).
+ */
 ::view-transition-group(page) {
+  animation: none;
   overflow-x: clip;
 }
 /*
@@ -92,9 +97,28 @@
   object-fit: none;
   object-position: top;
 }
-/* The phone's header stays still, above the screen that slides (it has its own name). */
+/* The old screen stays at the height it was scrolled to. */
+::view-transition-old(page) {
+  inset-block-start: var(--screen-scroll-shift, 0px);
+}
+/* The phone's header stays still, above the screen that slides (it has its own name): its picture,
+   without the default fade (halfway it let the screen below show through). The new one only when
+   there was no header before (from the login). */
 ::view-transition-group(app-header) {
   z-index: 1;
+  animation: none;
+}
+::view-transition-old(app-header),
+::view-transition-new(app-header) {
+  animation: none;
+}
+::view-transition-new(app-header):not(:only-child) {
+  display: none;
+}
+/* Going back uncovers a screen that was already there: its sections don't come in again (it would
+   show up empty). */
+:root[data-nav='back'] .rise {
+  animation: none;
 }
 :root[data-nav='forward']::view-transition-old(page) {
   animation-name: screen-out-left;
@@ -700,7 +724,8 @@
     translate: -50% -50%;
   }
 }
-/* Tap feedback: shrinks while pressed and bounces back a little when released. */
+/* Tap feedback: shrinks while pressed and bounces back a little when released. Something big (a
+   whole card or row) shrinks less: `[--press-scale:0.98]`. */
 @utility press {
   transition:
     transform 320ms cubic-bezier(0.34, 1.9, 0.5, 1),
@@ -710,7 +735,7 @@
     color 200ms ease,
     filter 200ms ease;
   &:active {
-    transform: scale(0.94);
+    transform: scale(var(--press-scale, 0.94));
     transition-duration: 90ms;
   }
 }
@@ -748,6 +773,16 @@
   h3 {
     font-family: var(--font-display);
     letter-spacing: 0;
+  }
+  /* The title of a screen takes the focus when it opens, for screen readers (AnimatedLayout): it
+     isn't a control, so no ring. */
+  h1[tabindex='-1']:focus {
+    outline: none;
+  }
+  /* A screen with a floating action bar: what gets the focus doesn't end up under it (nor under
+     the header). */
+  html:has([data-action-bar]) {
+    scroll-padding-block: 6rem 8rem;
   }
   ::selection {
     background: var(--highlight);

@@ -1,7 +1,8 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Outlet, useLocation, useNavigationType } from 'react-router';
 import { cn } from 'cn';
 
+import { scrollToScreen, trackScroll } from '@/lib/screen-scroll';
 import {
   screenDirection,
   VIEW_TRANSITIONS,
@@ -37,6 +38,14 @@ export function AnimatedLayout({ className }: { className?: string }) {
   useLayoutEffect(() => {
     document.documentElement.dataset.nav = direction;
   }, [path, direction]);
+
+  useEffect(trackScroll, []);
+
+  // In the same commit too, so the browser's picture of the new screen is already at its place.
+  useLayoutEffect(() => {
+    const shift = scrollToScreen(location, navType);
+    document.documentElement.style.setProperty('--screen-scroll-shift', `${shift}px`);
+  }, [location, navType]);
 
   // A new screen: focus goes to its title (it was on the link that just went away), so screen
   // readers announce it and the keyboard starts from there. If it's still loading (skeleton), as

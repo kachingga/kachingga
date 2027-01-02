@@ -25,3 +25,8 @@ window.matchMedia ??= (query: string) =>
 Element.prototype.setPointerCapture ??= () => {};
 Element.prototype.releasePointerCapture ??= () => {};
 Element.prototype.hasPointerCapture ??= () => false;
+
+// Nor scrolling: here it just moves the position (src/lib/screen-scroll.ts).
+window.scrollTo = ((_x: number, y: number) => {
+  Object.defineProperty(window, 'scrollY', { value: y, configurable: true, writable: true });
+}) as typeof window.scrollTo;

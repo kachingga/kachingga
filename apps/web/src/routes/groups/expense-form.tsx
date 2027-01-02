@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import { toast } from 'sonner';
+import { cn } from 'cn';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Sparkles } from 'lucide-react';
+import { Check, Sparkles } from 'lucide-react';
 import type { inferRouterOutputs } from '@trpc/server';
 import type { AppRouter } from '@kachingga/api';
 import { currencies, distributeCents } from '@kachingga/api/schemas';
@@ -14,7 +15,7 @@ import { useExchangeRate } from '@/lib/use-exchange-rate';
 import { ArchivedNotice } from '@/components/archived-notice';
 import { CategoryPicker } from '@/components/category-picker';
 import { ErrorState } from '@/components/error-state';
-import { Card, Chip, Field, Page, PageHeader } from '@/components/kit';
+import { Avatar, Card, Chip, Field, Page, PageHeader } from '@/components/kit';
 import { FormSkeleton } from '@/components/skeletons';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -40,6 +41,7 @@ import {
 
 type GroupData = inferRouterOutputs<AppRouter>['groups']['get'];
 type ExpenseData = inferRouterOutputs<AppRouter>['expenses']['get'];
+type Person = GroupData['participants'][number];
 
 // ─── Inner form (renders only when group + optional expense are ready) ────────
 
@@ -317,6 +319,7 @@ function ExpenseFormBody({ groupId, group, expenseId, expense }: FormProps) {
   const totalCents = toCents(amountInput);
   // Same split as the API (leftover cents to the first ones, in the group's order).
   const equalIdsInOrder = allIds.filter((id) => equalIds.includes(id));
+  const everyoneIn = equalIdsInOrder.length === allIds.length;
   const equalShares = new Map(
     totalCents > 0 && equalIdsInOrder.length > 0
       ? distributeCents(
@@ -440,7 +443,20 @@ function ExpenseFormBody({ groupId, group, expenseId, expense }: FormProps) {
 
           {/* División */}
           <div>
-            <Label id="split-label">Dividir</Label>
+            <div className="flex min-h-9 items-center justify-between gap-3">
+              <Label id="split-label">Dividir</Label>
+              {splitType === 'EQUAL' && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  className="-mr-2 text-primary-ink"
+                  onClick={() => setEqualIds(everyoneIn ? [] : allIds)}
+                >
+                  {everyoneIn ? 'Ninguno' : 'Todos'}
+                </Button>
+              )}
+            </div>
             <div className="mt-1.5 flex flex-wrap gap-2" role="group" aria-labelledby="split-label">
               {(['EQUAL', 'AMOUNT', 'PERCENTAGE'] as const).map((t) => (
                 <Chip
@@ -458,31 +474,23 @@ function ExpenseFormBody({ groupId, group, expenseId, expense }: FormProps) {
             </div>
 
             {splitType === 'EQUAL' && (
-              <div className="mt-1">
+              <div className="mt-3 grid gap-2 sm:grid-cols-2">
                 {participants.map((p) => (
-                  <label key={p.id} className="flex min-h-11 items-center gap-3">
-                    <input
-                      type="checkbox"
-                      className="size-4 accent-primary"
-                      checked={equalIds.includes(p.id)}
-                      onChange={(e) =>
-                        setEqualIds(
-                          e.target.checked
-                            ? [...equalIds, p.id]
-                            : equalIds.filter((id) => id !== p.id),
-                        )
-                      }
-                    />
-                    <span className="text-sm">
-                      {p.name}
-                      {p.isMe ? ' (yo)' : ''}
-                    </span>
-                    {equalShares.has(p.id) && (
-                      <span className="ml-auto text-xs text-muted-foreground">
-                        {formatCents(equalShares.get(p.id)!, currency)}
-                      </span>
-                    )}
-                  </label>
+                  <PersonCheckbox
+                    key={p.id}
+                    person={p}
+                    checked={equalIds.includes(p.id)}
+                    onChange={(checked) =>
+                      setEqualIds(
+                        checked ? [...equalIds, p.id] : equalIds.filter((id) => id !== p.id),
+                      )
+                    }
+                    share={
+                      equalShares.has(p.id)
+                        ? formatCents(equalShares.get(p.id)!, currency)
+                        : undefined
+                    }
+                  />
                 ))}
               </div>
             )}
@@ -490,17 +498,17 @@ function ExpenseFormBody({ groupId, group, expenseId, expense }: FormProps) {
             {splitType === 'AMOUNT' && (
               <div className="mt-3 space-y-2">
                 {participants.map((p) => (
-                  <div key={p.id} className="flex flex-wrap items-center gap-x-3">
-                    <span className="flex-1 text-sm">
-                      {p.name}
-                      {p.isMe ? ' (yo)' : ''}
-                    </span>
+                  <div
+                    key={p.id}
+                    className="flex min-h-14 flex-wrap items-center gap-x-3 rounded-lg border px-3 py-1.5"
+                  >
+                    <PersonName person={p} />
                     <CalculatorInput
                       aria-label={`Monto de ${p.name}`}
                       value={amountShares[p.id] ?? ''}
                       onValueChange={(v) => setAmountShare(p.id, v)}
                       placeholder="0"
-                      className="w-28 text-right"
+                      className="w-28 text-right max-xs:w-24"
                     />
                   </div>
                 ))}
@@ -517,11 +525,11 @@ function ExpenseFormBody({ groupId, group, expenseId, expense }: FormProps) {
             {splitType === 'PERCENTAGE' && (
               <div className="mt-3 space-y-2">
                 {participants.map((p) => (
-                  <div key={p.id} className="flex items-center gap-3">
-                    <span className="flex-1 text-sm">
-                      {p.name}
-                      {p.isMe ? ' (yo)' : ''}
-                    </span>
+                  <div
+                    key={p.id}
+                    className="flex min-h-14 items-center gap-3 rounded-lg border px-3 py-1.5"
+                  >
+                    <PersonName person={p} />
                     <div className="flex items-center gap-1">
                       <NumberInput
                         aria-label={`Porcentaje de ${p.name}`}
@@ -545,14 +553,86 @@ function ExpenseFormBody({ groupId, group, expenseId, expense }: FormProps) {
             )}
           </div>
 
-          {formError && <p className="text-sm text-destructive">{formError}</p>}
-
-          <Button type="submit" size="lg" className="w-full" loading={isSaving}>
-            {isSaving ? 'Guardando…' : isEdit ? 'Guardar cambios' : 'Agregar gasto'}
-          </Button>
+          {/* Always at hand: floats at the bottom of the window and, at the end of the form, stays
+              in its place. The negative margins take it to the edges of the card. */}
+          <div
+            data-action-bar
+            className="sticky bottom-0 z-10 -mx-5 -mb-5 space-y-3 rounded-b-lg bg-card px-5 pt-2 pb-[max(1.25rem,env(safe-area-inset-bottom))] before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-6 before:bg-linear-to-t before:from-card before:to-transparent max-xs:-mx-4 max-xs:-mb-4 max-xs:px-4"
+          >
+            {formError && (
+              <p role="alert" className="text-sm text-destructive">
+                {formError}
+              </p>
+            )}
+            <Button type="submit" size="lg" className="w-full" loading={isSaving}>
+              {isSaving ? 'Guardando…' : isEdit ? 'Guardar cambios' : 'Agregar gasto'}
+            </Button>
+          </div>
         </form>
       </Card>
     </Page>
+  );
+}
+
+/** Who a row of the split is about: face and name. */
+function PersonName({ person, dimmed }: { person: Person; dimmed?: boolean }) {
+  return (
+    <>
+      <Avatar
+        id={person.id}
+        name={person.name}
+        photoUrl={person.photoUrl}
+        className={cn('ring-0 transition-opacity', dimmed && 'opacity-50')}
+      />
+      <span className="line-clamp-2 min-w-0 flex-1 text-sm font-medium break-words">
+        {person.name}
+        {person.isMe ? ' (yo)' : ''}
+      </span>
+    </>
+  );
+}
+
+/** Someone who may be in an equal split: the whole row is the checkbox. */
+function PersonCheckbox({
+  person,
+  checked,
+  onChange,
+  share,
+}: {
+  person: Person;
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+  /** Their part, formatted. */
+  share?: string;
+}) {
+  return (
+    <label
+      className={cn(
+        'press relative flex min-h-14 cursor-pointer items-center gap-3 rounded-lg border px-3 py-1.5 select-none [--press-scale:0.98] has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring',
+        checked ? 'border-primary bg-accent text-accent-foreground' : 'text-muted-foreground',
+      )}
+    >
+      <input
+        type="checkbox"
+        className="sr-only"
+        checked={checked}
+        onChange={(e) => onChange(e.target.checked)}
+      />
+      <PersonName person={person} dimmed={!checked} />
+      {share && <span className="text-xs tabular">{share}</span>}
+      <span
+        aria-hidden
+        className={cn(
+          'grid size-6 shrink-0 place-items-center rounded-full border-2 transition-colors',
+          checked ? 'border-primary bg-primary text-primary-foreground' : 'border-input',
+        )}
+      >
+        <Check
+          strokeWidth={3}
+          className={cn('size-3.5 transition-transform', checked ? 'scale-100' : 'scale-0')}
+        />
+      </span>
+    </label>
   );
 }
 
