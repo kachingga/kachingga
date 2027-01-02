@@ -135,6 +135,7 @@ describe('profile.deleteAccount', () => {
       data: { userId: anaId, endpoint: `https://fcm.googleapis.com/fcm/send/${anaId}`, p256dh: 'k', auth: 'a' },
     })
     await ana.notifications.setGroupMuted({ groupId: viaje.id, muted: true })
+    await ana.groups.reorder({ groupIds: [viaje.id] })
 
     expect(await ana.profile.deleteAccount()).toEqual({ ok: true })
 
@@ -168,8 +169,8 @@ describe('profile.deleteAccount', () => {
     // Her photo, from the storage too (she no longer shows with it in her groups)
     expect(removedPhotos).toContain(photoKey)
     expect((await beto.groups.get({ groupId: viaje.id })).participants.find((p) => p.id === anaV)?.photoUrl).toBeNull()
-    // Her mute of Viaje doesn't stay on the participant (whoever claims it starts without it)
-    expect(await prisma.participant.findUnique({ where: { id: anaV } })).toMatchObject({ notificationsMuted: false })
+    // Her mute of Viaje and where she put it on her list don't stay on the participant (whoever claims it starts without it)
+    expect(await prisma.participant.findUnique({ where: { id: anaV } })).toMatchObject({ notificationsMuted: false, listPosition: null })
 
     // Who created things stays as history
     expect(await prisma.group.findUnique({ where: { id: viaje.id } })).toMatchObject({ createdById: anaId })

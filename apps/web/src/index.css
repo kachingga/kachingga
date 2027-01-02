@@ -33,6 +33,16 @@
   }
 }
 
+/* Cards that can be dragged to another place, like the icons of a phone's home screen. */
+@keyframes wiggle {
+  from {
+    rotate: -0.6deg;
+  }
+  to {
+    rotate: 0.6deg;
+  }
+}
+
 /* A row that just got added (the expense you just saved): drops in with a green flash. */
 @keyframes pop-in {
   0% {
@@ -742,6 +752,10 @@
 /* Entrance: fades in from below (off with reduced motion, above). */
 @utility rise {
   animation: rise 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+/* Can be dragged (off with reduced motion: the grip icon says it). */
+@utility wiggle {
+  animation: wiggle 180ms ease-in-out infinite alternate;
 }
 /* What you just added: drops in with a green flash (off with reduced motion). */
 @utility pop-in {

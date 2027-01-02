@@ -10,7 +10,7 @@ import { generateInviteCode, INVITE_CODE_LENGTH } from '../../lib/inviteCode'
 import { resolvePaymentAliases } from '../../lib/paymentAlias'
 import { photoUrl, profilePhotoKeys } from '../../lib/photos'
 import { assertCanCreateGroup, assertRoomForParticipant } from '../../lib/quotas'
-import { groupEmoji, groupInput, id, participantName } from '../../schemas'
+import { groupEmoji, groupInput, groupOrder, id, participantName } from '../../schemas'
 import { protectedProcedure, router } from '../init'
 
 const groupId = z.object({ groupId: id })
@@ -29,7 +29,7 @@ const groupSelect = {
 const inviteCode = z.string().trim().toUpperCase().length(INVITE_CODE_LENGTH, 'Código inválido')
 
 export const groupsRouter = router({
-  // My groups, each with its people (`participants`: id and name, oldest first, for the faces on the
+  // My groups, in my own order (groups.reorder; the ones I never ordered first, newest first), each with its people (`participants`: id and name, oldest first, for the faces on the
   // list), my name in it (`myName`) and my balance in its base currency (`myBalanceCents`: positive =
   // they owe me). `myBalances`: every currency where my balance isn't zero, base first (what I'd
   // leave pending if I deleted my account). Two queries in total, whatever the number of groups and
@@ -44,7 +44,7 @@ export const groupsRouter = router({
         ...groupSelect,
         photoKey: true,
         _count: { select: { participants: true } },
-        participants: { select: { id: true, name: true, userId: true }, orderBy: { createdAt: 'asc' } },
+        participants: { select: { id: true, name: true, userId: true, listPosition: true }, orderBy: { createdAt: 'asc' } },
       },
       orderBy: { createdAt: 'desc' },
     })
@@ -53,7 +53,10 @@ export const groupsRouter = router({
       groups.map((g) => g.id),
     )
     const photos = await profilePhotoKeys(groups.flatMap((g) => g.participants.map((p) => p.userId)))
-    return groups.map(({ participants, photoKey, ...group }) => {
+    const position = (g: (typeof groups)[number]) => g.participants.find((p) => p.userId === ctx.user.id)?.listPosition ?? -1
+    // A stable sort: within the same position, newest first (the query's order)
+    const ordered = groups.toSorted((a, b) => position(a) - position(b))
+    return ordered.map(({ participants, photoKey, ...group }) => {
       const me = participants.find((p) => p.userId === ctx.user.id)!
       const mine = balances.get(group.id) ?? new Map<Currency, number>()
       const base = group.baseCurrency
@@ -120,6 +123,19 @@ export const groupsRouter = router({
       },
       select: groupSelect,
     })
+  }),
+
+  // The order of my list of groups, as I want it: `groupIds`, all the ones on it. Only mine (my
+  // participant in each group): the others keep theirs. All or nothing if one isn't my group.
+  reorder: protectedProcedure.input(z.object({ groupIds: groupOrder })).mutation(async ({ ctx, input }) => {
+    await prisma.$transaction(async (tx) => {
+      const updated = await tx.$executeRaw`
+        UPDATE "Participant" p SET "listPosition" = o.position::int
+        FROM unnest(${input.groupIds}::text[]) WITH ORDINALITY AS o(id, position)
+        WHERE p."groupId" = o.id AND p."userId" = ${ctx.user.id}`
+      if (updated !== input.groupIds.length) throw new TRPCError({ code: 'NOT_FOUND', message: 'Grupo no encontrado' })
+    })
+    return { ok: true }
   }),
 
   rename: protectedProcedure.input(groupId.extend({ name: groupInput.shape.name })).mutation(async ({ ctx, input }) => {
