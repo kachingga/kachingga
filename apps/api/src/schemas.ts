@@ -167,6 +167,14 @@ export const expenseFilters = z.object({
   search: z.string().trim().max(100).optional(),
 })
 
+// The order of someone's list of groups (groups.reorder). The cap is far above any real list: one
+// can create 50 groups but join any number.
+export const groupOrder = z
+  .array(id)
+  .min(1)
+  .max(500)
+  .refine((ids) => new Set(ids).size === ids.length, 'Hay grupos repetidos')
+
 export const groupInput = z.object({ name, baseCurrency: currency })
 
 /** Exactly one emoji (flags, skin tones and joined ones like 👨‍👩‍👧 count as one). */

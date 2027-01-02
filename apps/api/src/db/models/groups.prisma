@@ -28,6 +28,8 @@ model Participant {
   paymentAlias       String?
   // Their notifications of this group don't reach their devices ("Silenciar"); the app still shows them
   notificationsMuted Boolean  @default(false)
+  // Where this group goes in their own list of groups (groups.reorder); null = never ordered, goes first
+  listPosition       Int?
   createdAt          DateTime @default(now())
 
   group             Group          @relation(fields: [groupId], references: [id])

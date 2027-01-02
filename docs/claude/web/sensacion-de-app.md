@@ -32,6 +32,14 @@ Chicas, rápidas y nunca en el camino (todas en `src/index.css`; con "reducir mo
 - **Quedar a mano:** si con la pantalla del grupo abierta tu saldo pasa a cero (ej. al volver de registrar el pago, cuando llegan los saldos de la API), "Tu situación" pasa a lima y muestra "Saldo actualizado" ✓ un par de segundos (`role="status"`, lo anuncia el lector de pantalla). Si ya estabas al día al abrir, no.
 - **Entradas:** las secciones suben al aparecer (`rise`; en listas, escalonadas).
 
+## Reordenar los grupos
+
+`src/components/group-card.tsx` y `src/routes/groups/list.tsx`, con **dnd-kit** (`@dnd-kit/core` + `@dnd-kit/sortable`).
+- **Entrar:** apretar una tarjeta ~400 ms (en el mismo gesto ya se arrastra) o el botón "Reordenar grupos". Mover el dedo antes es scrollear o deslizar para archivar. Solo con dos grupos o más, y no en Archivados.
+- **En el modo:** las tarjetas tiemblan (`wiggle`; con "reducir movimiento" no, y lo indica el ícono de agarre), tocarlas no las abre ni se deslizan. "Listo" va en el lugar de los dos botones, con el mismo alto: la lista no se mueve. También se sale con Escape o tocando afuera.
+- **Tres animaciones, tres elementos:** el `li` tiene el `transform` de dnd-kit, el `div` de adentro la entrada (`rise`) y el siguiente el temblor. Juntas se pisan: `rise` termina en `transform: none`.
+- **Teclado y lector de pantalla:** Espacio agarra, las flechas mueven, Espacio suelta; los anuncios están en español. Fuera del modo, Enter y Espacio abren el grupo.
+
 ## Comportamiento de app
 
 - Sin rebote ni "pull to refresh" del navegador donde no corresponde (`overscroll-behavior`), sin selección de texto ni resaltado gris al tocar en controles (`-webkit-tap-highlight-color: transparent`, `user-select` donde aplique), `100dvh` para alturas, zonas seguras con `env(safe-area-inset-*)` (`viewport-fit=cover` ya está; utilidades `pb-safe`, `pt-safe` y `bottom-safe` en `src/index.css`).

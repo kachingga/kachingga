@@ -15,7 +15,7 @@ Gastos y pagos → `expenses` (todo el path), `balances.get` y `expenses.summary
 
 ## Optimistic updates
 
-Hechos: agregar / editar / borrar gasto, registrar / borrar pago, y el emoji del grupo (escribe `groups.get` y lo deshace si falla).
+Hechos: agregar / editar / borrar gasto, registrar / borrar pago, y el emoji del grupo (escribe `groups.get` y lo deshace si falla) y el orden de "Mis grupos" (`src/lib/use-group-order.ts`: además guarda el orden recién soltado en un `useState` hasta que responde la API, porque `onMutate` es asíncrono y la tarjeta volvería un instante a su lugar).
 
 Ciclo de una mutation: `onMutate` (antes del pedido; lo que devuelve es el `context`) → pedido → `onSuccess` / `onError(err, input, context)` → `onSettled` (siempre).
 

@@ -38,7 +38,10 @@ export const profileRouter = router({
     const userId = ctx.user.id
     const photo = (await prisma.userProfile.findUnique({ where: { userId }, select: { photoKey: true } }))?.photoKey
     await prisma.$transaction([
-      prisma.participant.updateMany({ where: { userId }, data: { userId: null, paymentAlias: null, notificationsMuted: false } }),
+      prisma.participant.updateMany({
+        where: { userId },
+        data: { userId: null, paymentAlias: null, notificationsMuted: false, listPosition: null },
+      }),
       prisma.userProfile.deleteMany({ where: { userId } }),
       prisma.savedFilter.deleteMany({ where: { userId } }),
       prisma.notification.deleteMany({ where: { userId } }),
